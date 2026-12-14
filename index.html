@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中理化隨機小考｜週期表、化學式與離子</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --border-color: #334155;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            
+            /* Category colors */
+            --cat-nonmetal: #0284c7;
+            --cat-noble: #7c3aed;
+            --cat-alkali: #dc2626;
+            --cat-alkaline: #ea580c;
+            --cat-metalloid: #0d9488;
+            --cat-halogen: #2563eb;
+            --cat-post-transition: #059669;
+            --cat-transition: #d97706;
+            --cat-lanthanide: #db2777;
+            --cat-actinide: #c026d3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .view-page {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            font-size: 2.2rem;
+            color: #38bdf8;
+            text-align: center;
+        }
+
+        .subtitle {
+            margin-bottom: 20px;
+            color: #94a3b8;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .controls-panel {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            background: #334155;
+            color: white;
+            border: 1px solid #475569;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: #475569;
+            border-color: #64748b;
+        }
+
+        .counter-badge {
+            font-size: 1.05rem;
+            font-weight: bold;
+            background: #090d16;
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .counter-badge span {
+            color: #38bdf8;
+        }
+
+        .ptable-outer {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .ptable-grid {
+            display: grid;
+            grid-template-columns: minmax(28px, 36px) repeat(18, minmax(36px, 1fr));
+            gap: 3px;
+            min-width: 780px;
+        }
+
+        .grid-header, .period-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #94a3b8;
+            background: #0f172a;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        .el-card {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: transform 0.12s ease-in-out, filter 0.2s, opacity 0.2s;
+        }
+
+        .el-card:hover {
+            transform: scale(1.25);
+            z-index: 30;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+        }
+
+        .el-num {
+            font-size: 0.55rem;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            opacity: 0.85;
+        }
+
+        .el-sym {
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .el-name {
+            font-size: 0.62rem;
+            margin-top: -2px;
+        }
+
+        .el-card.active-selected {
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.9);
+            outline: 2px solid white;
+            filter: brightness(1.2);
+            opacity: 1;
+        }
+
+        .el-card.inactive-selected {
+            opacity: 0.22;
+            filter: grayscale(0.9);
+        }
+
+        .placeholder-block {
+            background: #334155;
+            color: #cbd5e1;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        /* Category Color Classes */
+        .cat-nonmetal { background-color: var(--cat-nonmetal); }
+        .cat-noble { background-color: var(--cat-noble); }
+        .cat-alkali { background-color: var(--cat-alkali); }
+        .cat-alkaline { background-color: var(--cat-alkaline); }
+        .cat-metalloid { background-color: var(--cat-metalloid); }
+        .cat-halogen { background-color: var(--cat-halogen); }
+        .cat-post-transition { background-color: var(--cat-post-transition); }
+        .cat-transition { background-color: var(--cat-transition); }
+        .cat-lanthanide { background-color: var(--cat-lanthanide); }
+        .cat-actinide { background-color: var(--cat-actinide); }
+
+        .legend-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-container {
+            margin: 15px 0 20px 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.6);
+        }
+
+        #quiz-view {
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+            padding: 12px 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .quiz-header-bar {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-back { background: #475569; }
+        .btn-back:hover { background: #64748b; }
+
+        .btn-reload { background: #0284c7; }
+        .btn-reload:hover { background: #0369a1; }
+
+        .btn-reveal-all { background: #10b981; }
+        .btn-reveal-all:hover { background: #059669; }
+
+        .quiz-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            grid-auto-flow: column;
+            gap: 10px;
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .quiz-row-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.2s, transform 0.15s;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .quiz-row-card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-1px);
+        }
+
+        .row-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 0;
+            gap: 12px;
+        }
+
+        .question-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .arrow-divider {
+            font-size: 1.4rem;
+            color: #475569;
+            user-select: none;
+            padding: 0 4px;
+        }
+
+        .answer-box {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-content {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.12);
+            padding: 4px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            width: 100%;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .answer-content.masked {
+            color: transparent !important;
+            background: #0f172a;
+            border: 1px dashed #334155;
+            user-select: none;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-list {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(10, 1fr);
+                grid-auto-flow: row;
+                gap: 6px;
+            }
+            .question-text { font-size: 1.4rem; }
+            .answer-content { font-size: 1.4rem; height: 40px; }
+        }
+        [hidden] { display: none !important; }
+
+        .quiz-navigation {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 14px 12px 0;
+        }
+
+        .quiz-navigation a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 8px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+        }
+
+        .quiz-navigation a:hover,
+        .quiz-navigation a[aria-current="page"] {
+            color: #fff;
+            background: #1e40af;
+            border-color: #60a5fa;
+        }
+
+        .periodic-section { width: 100%; display: grid; justify-items: center; }
+        #quiz-view { height: calc(100dvh - 54px); max-height: none; }
+
+        .extra-quiz { max-width: 1050px; }
+        .extra-quiz label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .extra-quiz select {
+            color: var(--text-color);
+            background: var(--bg-color);
+            border: 1px solid #64748b;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 1rem;
+        }
+
+        .extra-actions { width: 100%; }
+        .quiz-status { align-self: start; color: #cbd5e1; margin: 12px 0; }
+        .extra-quiz .quiz-list { grid-template-rows: repeat(var(--quiz-rows, 5), minmax(74px, auto)); }
+        .extra-quiz .quiz-row-card { width: 100%; text-align: center; }
+        .extra-quiz .question-text { font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.45; }
+        .extra-quiz .answer-content {
+            height: auto;
+            min-height: 44px;
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            padding: 6px;
+            line-height: 1.4;
+            color: #6ee7b7;
+        }
+
+        .extra-quiz .answer-content.masked { color: #94a3b8 !important; }
+        .extra-quiz .answer-note { display: block; margin-top: 3px; font-size: .78rem; }
+        .extra-quiz .answer-detail { display: block; }
+        .extra-quiz .pair-ions { display: block; }
+        .extra-quiz sup, .extra-quiz sub { line-height: 0; }
+
+        @media (max-width: 768px) {
+            #quiz-view { height: auto; overflow: visible; }
+            #quiz-view .quiz-list { grid-auto-rows: minmax(54px, auto); grid-template-rows: none; }
+            .extra-quiz .quiz-list { grid-template-rows: none; grid-auto-rows: minmax(72px, auto); }
+            .extra-quiz .quiz-row-card { padding-inline: 10px; }
+            .extra-quiz .row-section { gap: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="quiz-navigation" aria-label="小考分頁">
+        <a href="#periodic">週期表</a>
+        <a href="#formulas">化學式</a>
+        <a href="#ions">離子</a>
+    </nav>
+
+    <div id="periodic" class="periodic-section">
+
+    <div id="selection-view" class="view-page">
+        <h1>🧪 週期表測驗範圍設定</h1>
+        <p class="subtitle">點擊勾選或使用預設按鈕選擇考題範圍 ➔ 按下生成直接進入全頁測驗</p>
+
+        <div class="controls-panel">
+            <div class="preset-buttons">
+                <button onclick="selectPreset('1-20')">國中 (1-20)</button>
+                <button onclick="selectPreset('1-36')">高中 (1-36)</button>
+                <button onclick="selectPreset('maingroup')">主族元素 (A族)</button>
+                <button onclick="selectPreset('transition')">過渡金屬 (B族)</button>
+                <button onclick="selectPreset('lan_act')">鑭 / 錒系</button>
+                <button onclick="selectPreset('all')">全選 (118)</button>
+                <button onclick="selectPreset('clear')" style="background: #991b1b; border-color: #b91c1c;">清空</button>
+            </div>
+            <div class="counter-badge">
+                已選取：<span id="selected-count">0</span> / 118 元素
+            </div>
+        </div>
+
+        <div class="ptable-outer">
+            <div id="ptable-grid" class="ptable-grid"></div>
+
+            <div class="legend-panel">
+                <div class="legend-item cat-alkali" onclick="toggleCategory('alkali')">鹼金屬</div>
+                <div class="legend-item cat-alkaline" onclick="toggleCategory('alkaline')">鹼土金屬</div>
+                <div class="legend-item cat-transition" onclick="toggleCategory('transition')">過渡金屬</div>
+                <div class="legend-item cat-post-transition" onclick="toggleCategory('post-transition')">貧金屬</div>
+                <div class="legend-item cat-metalloid" onclick="toggleCategory('metalloid')">類金屬</div>
+                <div class="legend-item cat-nonmetal" onclick="toggleCategory('nonmetal')">非金屬</div>
+                <div class="legend-item cat-halogen" onclick="toggleCategory('halogen')">鹵素</div>
+                <div class="legend-item cat-noble" onclick="toggleCategory('noble')">鈍氣</div>
+                <div class="legend-item cat-lanthanide" onclick="toggleCategory('lanthanide')">鑭系</div>
+                <div class="legend-item cat-actinide" onclick="toggleCategory('actinide')">錒系</div>
+            </div>
+        </div>
+
+        <div class="action-container">
+            <button class="generate-btn" onclick="generateQuizAndSwitch()">
+                <span>🚀 開始 10 題隨機測驗 ➔</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="quiz-view" class="view-page hidden">
+        <div class="quiz-header-bar">
+            <div>
+                <h2>📝 元素隨機抽考</h2>
+                <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 2px;">
+                    抽取範圍：<span id="quiz-scope-text" style="color: #38bdf8; font-weight: bold;">0</span> 個元素
+                </p>
+            </div>
+            <div class="quiz-actions">
+                <button class="btn-back" onclick="switchToSelectionView()">🔙 返回修改範圍</button>
+                <button class="btn-reload" onclick="generateQuizCards()">🔄 重新換一組題</button>
+                <button class="btn-reveal-all" id="btn-reveal-all" onclick="toggleAllAnswers()">👁️ 顯示所有答案</button>
+            </div>
+        </div>
+
+        <div id="quiz-list" class="quiz-list"></div>
+    </div>
+
+    </div>
+
+    <section id="formulas" class="view-page extra-quiz" hidden></section>
+    <section id="ions" class="view-page extra-quiz" hidden></section>
+
+    <template id="extra-quiz-template">
+        <h1></h1>
+        <p class="subtitle">選擇考題範圍後開始抽題。點按題卡即可顯示或隱藏答案。</p>
+        <div class="controls-panel">
+            <label>出題方式 <select class="quiz-mode"></select></label>
+            <label class="quiz-scope-label">題庫範圍 <select class="quiz-scope"></select></label>
+            <span class="counter-badge quiz-count" aria-live="polite"></span>
+        </div>
+        <div class="quiz-actions extra-actions">
+            <button type="button" class="btn-reload">開始隨機測驗</button>
+            <button type="button" class="btn-reveal-all" hidden>顯示所有答案</button>
+        </div>
+        <p class="quiz-status" role="status"></p>
+        <div class="quiz-list"></div>
+    </template>
+
+    <script src="question-bank.js" defer></script>
+    <script src="topic-quizzes.js" defer></script>
+<script>
+    var ELEMENTS_DATA = [
+        { num: 1, sym: "H", name: "氫", period: 1, group: 1, cat: "nonmetal" },
+        { num: 2, sym: "He", name: "氦", period: 1, group: 18, cat: "noble" },
+        { num: 3, sym: "Li", name: "鋰", period: 2, group: 1, cat: "alkali" },
+        { num: 4, sym: "Be", name: "鈹", period: 2, group: 2, cat: "alkaline" },
+        { num: 5, sym: "B", name: "硼", period: 2, group: 13, cat: "metalloid" },
+        { num: 6, sym: "C", name: "碳", period: 2, group: 14, cat: "nonmetal" },
+        { num: 7, sym: "N", name: "氮", period: 2, group: 15, cat: "nonmetal" },
+        { num: 8, sym: "O", name: "氧", period: 2, group: 16, cat: "nonmetal" },
+        { num: 9, sym: "F", name: "氟", period: 2, group: 17, cat: "halogen" },
+        { num: 10, sym: "Ne", name: "氖", period: 2, group: 18, cat: "noble" },
+        { num: 11, sym: "Na", name: "鈉", period: 3, group: 1, cat: "alkali" },
+        { num: 12, sym: "Mg", name: "鎂", period: 3, group: 2, cat: "alkaline" },
+        { num: 13, sym: "Al", name: "鋁", period: 3, group: 13, cat: "post-transition" },
+        { num: 14, sym: "Si", name: "矽", period: 3, group: 14, cat: "metalloid" },
+        { num: 15, sym: "P", name: "磷", period: 3, group: 15, cat: "nonmetal" },
+        { num: 16, sym: "S", name: "硫", period: 3, group: 16, cat: "nonmetal" },
+        { num: 17, sym: "Cl", name: "氯", period: 3, group: 17, cat: "halogen" },
+        { num: 18, sym: "Ar", name: "氬", period: 3, group: 18, cat: "noble" },
+        { num: 19, sym: "K", name: "鉀", period: 4, group: 1, cat: "alkali" },
+        { num: 20, sym: "Ca", name: "鈣", period: 4, group: 2, cat: "alkaline" },
+        { num: 21, sym: "Sc", name: "鈧", period: 4, group: 3, cat: "transition" },
+        { num: 22, sym: "Ti", name: "鈦", period: 4, group: 4, cat: "transition" },
+        { num: 23, sym: "V", name: "釩", period: 4, group: 5, cat: "transition" },
+        { num: 24, sym: "Cr", name: "鉻", period: 4, group: 6, cat: "transition" },
+        { num: 25, sym: "Mn", name: "錳", period: 4, group: 7, cat: "transition" },
+        { num: 26, sym: "Fe", name: "鐵", period: 4, group: 8, cat: "transition" },
+        { num: 27, sym: "Co", name: "鈷", period: 4, group: 9, cat: "transition" },
+        { num: 28, sym: "Ni", name: "鎳", period: 4, group: 10, cat: "transition" },
+        { num: 29, sym: "Cu", name: "銅", period: 4, group: 11, cat: "transition" },
+        { num: 30, sym: "Zn", name: "鋅", period: 4, group: 12, cat: "transition" },
+        { num: 31, sym: "Ga", name: "鎵", period: 4, group: 13, cat: "post-transition" },
+        { num: 32, sym: "Ge", name: "鍺", period: 4, group: 14, cat: "metalloid" },
+        { num: 33, sym: "As", name: "砷", period: 4, group: 15, cat: "metalloid" },
+        { num: 34, sym: "Se", name: "硒", period: 4, group: 16, cat: "nonmetal" },
+        { num: 35, sym: "Br", name: "溴", period: 4, group: 17, cat: "halogen" },
+        { num: 36, sym: "Kr", name: "氪", period: 4, group: 18, cat: "noble" },
+        { num: 37, sym: "Rb", name: "銣", period: 5, group: 1, cat: "alkali" },
+        { num: 38, sym: "Sr", name: "鍶", period: 5, group: 2, cat: "alkaline" },
+        { num: 39, sym: "Y", name: "釔", period: 5, group: 3, cat: "transition" },
+        { num: 40, sym: "Zr", name: "鋯", period: 5, group: 4, cat: "transition" },
+        { num: 41, sym: "Nb", name: "鈮", period: 5, group: 5, cat: "transition" },
+        { num: 42, sym: "Mo", name: "鉬", period: 5, group: 6, cat: "transition" },
+        { num: 43, sym: "Tc", name: "鍀", period: 5, group: 7, cat: "transition" },
+        { num: 44, sym: "Ru", name: "釕", period: 5, group: 8, cat: "transition" },
+        { num: 45, sym: "Rh", name: "銠", period: 5, group: 9, cat: "transition" },
+        { num: 46, sym: "Pd", name: "鈀", period: 5, group: 10, cat: "transition" },
+        { num: 47, sym: "Ag", name: "銀", period: 5, group: 11, cat: "transition" },
+        { num: 48, sym: "Cd", name: "鎘", period: 5, group: 12, cat: "transition" },
+        { num: 49, sym: "In", name: "銦", period: 5, group: 13, cat: "post-transition" },
+        { num: 50, sym: "Sn", name: "錫", period: 5, group: 14, cat: "post-transition" },
+        { num: 51, sym: "Sb", name: "銻", period: 5, group: 15, cat: "metalloid" },
+        { num: 52, sym: "Te", name: "碲", period: 5, group: 16, cat: "metalloid" },
+        { num: 53, sym: "I", name: "碘", period: 5, group: 17, cat: "halogen" },
+        { num: 54, sym: "Xe", name: "氙", period: 5, group: 18, cat: "noble" },
+        { num: 55, sym: "Cs", name: "銫", period: 6, group: 1, cat: "alkali" },
+        { num: 56, sym: "Ba", name: "鋇", period: 6, group: 2, cat: "alkaline" },
+        { num: 57, sym: "La", name: "鑭", period: 8, group: 4, cat: "lanthanide" },
+        { num: 58, sym: "Ce", name: "鈰", period: 8, group: 5, cat: "lanthanide" },
+        { num: 59, sym: "Pr", name: "鐠", period: 8, group: 6, cat: "lanthanide" },
+        { num: 60, sym: "Nd", name: "釹", period: 8, group: 7, cat: "lanthanide" },
+        { num: 61, sym: "Pm", name: "鉕", period: 8, group: 8, cat: "lanthanide" },
+        { num: 62, sym: "Sm", name: "釤", period: 8, group: 9, cat: "lanthanide" },
+        { num: 63, sym: "Eu", name: "銪", period: 8, group: 10, cat: "lanthanide" },
+        { num: 64, sym: "Gd", name: "釓", period: 8, group: 11, cat: "lanthanide" },
+        { num: 65, sym: "Tb", name: "鋱", period: 8, group: 12, cat: "lanthanide" },
+        { num: 66, sym: "Dy", name: "鏑", period: 8, group: 13, cat: "lanthanide" },
+        { num: 67, sym: "Ho", name: "钬", period: 8, group: 14, cat: "lanthanide" },
+        { num: 68, sym: "Er", name: "鉺", period: 8, group: 15, cat: "lanthanide" },
+        { num: 69, sym: "Tm", name: "銩", period: 8, group: 16, cat: "lanthanide" },
+        { num: 70, sym: "Yb", name: "鐿", period: 8, group: 17, cat: "lanthanide" },
+        { num: 71, sym: "Lu", name: "鎦", period: 8, group: 18, cat: "lanthanide" },
+        { num: 72, sym: "Hf", name: "鉿", period: 6, group: 4, cat: "transition" },
+        { num: 73, sym: "Ta", name: "鉭", period: 6, group: 5, cat: "transition" },
+        { num: 74, sym: "W", name: "鎢", period: 6, group: 6, cat: "transition" },
+        { num: 75, sym: "Re", name: "錸", period: 6, group: 7, cat: "transition" },
+        { num: 76, sym: "Os", name: "鋨", period: 6, group: 8, cat: "transition" },
+        { num: 77, sym: "Ir", name: "銥", period: 6, group: 9, cat: "transition" },
+        { num: 78, sym: "Pt", name: "鉑", period: 6, group: 10, cat: "transition" },
+        { num: 79, sym: "Au", name: "金", period: 6, group: 11, cat: "transition" },
+        { num: 80, sym: "Hg", name: "汞", period: 6, group: 12, cat: "transition" },
+        { num: 81, sym: "Tl", name: "鉈", period: 6, group: 13, cat: "post-transition" },
+        { num: 82, sym: "Pb", name: "鉛", period: 6, group: 14, cat: "post-transition" },
+        { num: 83, sym: "Bi", name: "鉍", period: 6, group: 15, cat: "post-transition" },
+        { num: 84, sym: "Po", name: "釙", period: 6, group: 16, cat: "post-transition" },
+        { num: 85, sym: "At", name: "砈", period: 6, group: 17, cat: "halogen" },
+        { num: 86, sym: "Rn", name: "氡", period: 6, group: 18, cat: "noble" },
+        { num: 87, sym: "Fr", name: "鍅", period: 7, group: 1, cat: "alkali" },
+        { num: 88, sym: "Ra", name: "鐳", period: 7, group: 2, cat: "alkaline" },
+        { num: 89, sym: "Ac", name: "錒", period: 9, group: 4, cat: "actinide" },
+        { num: 90, sym: "Th", name: "釷", period: 9, group: 5, cat: "actinide" },
+        { num: 91, sym: "Pa", name: "鏷", period: 9, group: 6, cat: "actinide" },
+        { num: 92, sym: "U", name: "鈾", period: 9, group: 7, cat: "actinide" },
+        { num: 93, sym: "Np", name: "錼", period: 9, group: 8, cat: "actinide" },
+        { num: 94, sym: "Pu", name: "鈽", period: 9, group: 9, cat: "actinide" },
+        { num: 95, sym: "Am", name: "鋂", period: 9, group: 10, cat: "actinide" },
+        { num: 96, sym: "Cm", name: "鉔", period: 9, group: 11, cat: "actinide" },
+        { num: 97, sym: "Bk", name: "錇", period: 9, group: 12, cat: "actinide" },
+        { num: 98, sym: "Cf", name: "鐦", period: 9, group: 13, cat: "actinide" },
+        { num: 99, sym: "Es", name: "鑀", period: 9, group: 14, cat: "actinide" },
+        { num: 100, sym: "Fm", name: "鐨", period: 9, group: 15, cat: "actinide" },
+        { num: 101, sym: "Md", name: "鍆", period: 9, group: 16, cat: "actinide" },
+        { num: 102, sym: "No", name: "鍩", period: 9, group: 17, cat: "actinide" },
+        { num: 103, sym: "Lr", name: "鐒", period: 9, group: 18, cat: "actinide" },
+        { num: 104, sym: "Rf", name: "\u{289C0}", period: 7, group: 4, cat: "transition" },
+        { num: 105, sym: "Db", name: "\u{28BCE}", period: 7, group: 5, cat: "transition" },
+        { num: 106, sym: "Sg", name: "\u{28C1D}", period: 7, group: 6, cat: "transition" },
+        { num: 107, sym: "Bh", name: "\u{28A0F}", period: 7, group: 7, cat: "transition" },
+        { num: 108, sym: "Hs", name: "\u{28B46}", period: 7, group: 8, cat: "transition" },
+        { num: 109, sym: "Mt", name: "䥑", period: 7, group: 9, cat: "transition" },
+        { num: 110, sym: "Ds", name: "鐽", period: 7, group: 10, cat: "transition" },
+        { num: 111, sym: "Rg", name: "錀", period: 7, group: 11, cat: "transition" },
+        { num: 112, sym: "Cn", name: "鎶", period: 7, group: 12, cat: "transition" },
+        { num: 113, sym: "Nh", name: "鉨", period: 7, group: 13, cat: "post-transition" },
+        { num: 114, sym: "Fl", name: "鈇", period: 7, group: 14, cat: "post-transition" },
+        { num: 115, sym: "Mc", name: "鏌", period: 7, group: 15, cat: "post-transition" },
+        { num: 116, sym: "Lv", name: "鉝", period: 7, group: 16, cat: "post-transition" },
+        { num: 117, sym: "Ts", name: "\u{9FEC}", period: 7, group: 17, cat: "halogen" },
+        { num: 118, sym: "Og", name: "\u{9FEB}", period: 7, group: 18, cat: "noble" }
+    ];
+
+    // Global state
+    var selectedElements = new Set();
+    var currentQuizQuestions = [];
+    var isAllRevealed = false;
+
+    function initPeriodicTable() {
+        var grid = document.getElementById('ptable-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        // Top Header Row (Group numbers 1-18)
+        var cornerCell = document.createElement('div');
+        cornerCell.className = 'grid-header';
+        cornerCell.innerText = 'P\\G';
+        grid.appendChild(cornerCell);
+
+        for (var g = 1; g <= 18; g++) {
+            (function(groupNum) {
+                var header = document.createElement('div');
+                header.className = 'grid-header';
+                header.innerText = groupNum;
+                header.onclick = function() { selectGroup(groupNum); };
+                grid.appendChild(header);
+            })(g);
+        }
+
+        // Render main periodic table grid rows
+        for (var p = 1; p <= 9; p++) {
+            (function(periodNum) {
+                var periodBtn = document.createElement('div');
+                periodBtn.className = 'period-btn';
+                if (periodNum <= 7) {
+                    periodBtn.innerText = 'P' + periodNum;
+                    periodBtn.onclick = function() { selectPeriod(periodNum); };
+                } else if (periodNum === 8) {
+                    periodBtn.innerText = '鑭';
+                } else if (periodNum === 9) {
+                    periodBtn.innerText = '錒';
+                }
+                grid.appendChild(periodBtn);
+
+                if (periodNum <= 7) {
+                    for (var g = 1; g <= 18; g++) {
+                        if (periodNum === 6 && g === 3) {
+                            var ph = document.createElement('div');
+                            ph.className = 'placeholder-block';
+                            ph.innerText = '57-71\n鑭系';
+                            ph.onclick = function() { toggleCategory('lanthanide'); };
+                            grid.appendChild(ph);
+                        } else if (periodNum === 7 && g === 3) {
+                            var ph = document.createElement('div');
+                            ph.className = 'placeholder-block';
+                            ph.innerText = '89-103\n錒系';
+                            ph.onclick = function() { toggleCategory('actinide'); };
+                            grid.appendChild(ph);
+                        } else {
+                            var el = ELEMENTS_DATA.find(function(item) {
+                                return item.period === periodNum && item.group === g;
+                            });
+                            if (el) {
+                                grid.appendChild(createElCard(el));
+                            } else {
+                                var emptyCell = document.createElement('div');
+                                grid.appendChild(emptyCell);
+                            }
+                        }
+                    }
+                } else {
+                    // Lanthanides & Actinides rows
+                    var emptySpacer1 = document.createElement('div');
+                    var emptySpacer2 = document.createElement('div');
+                    grid.appendChild(emptySpacer1);
+                    grid.appendChild(emptySpacer2);
+
+                    var subElements = ELEMENTS_DATA.filter(function(item) {
+                        return item.period === periodNum;
+                    });
+                    subElements.forEach(function(el) {
+                        grid.appendChild(createElCard(el));
+                    });
+                }
+            })(p);
+        }
+
+        // Default to middle school preset 1-20
+        selectPreset('1-20');
+    }
+
+    function createElCard(el) {
+        var card = document.createElement('div');
+        card.className = 'el-card cat-' + el.cat;
+        card.id = 'el-card-' + el.num;
+        card.title = el.num + '. ' + el.name + ' (' + el.sym + ')';
+
+        var numDiv = document.createElement('div');
+        numDiv.className = 'el-num';
+        numDiv.innerText = el.num;
+
+        var symDiv = document.createElement('div');
+        symDiv.className = 'el-sym';
+        symDiv.innerText = el.sym;
+
+        var nameDiv = document.createElement('div');
+        nameDiv.className = 'el-name';
+        nameDiv.innerText = el.name;
+
+        card.appendChild(numDiv);
+        card.appendChild(symDiv);
+        card.appendChild(nameDiv);
+
+        card.onclick = function() {
+            toggleElement(el.num);
+        };
+
+        return card;
+    }
+
+    function toggleElement(num) {
+        if (selectedElements.has(num)) {
+            selectedElements.delete(num);
+        } else {
+            selectedElements.add(num);
+        }
+        updateSelectedUI();
+    }
+
+    function updateSelectedUI() {
+        document.getElementById('selected-count').innerText = selectedElements.size;
+
+        ELEMENTS_DATA.forEach(function(el) {
+            var card = document.getElementById('el-card-' + el.num);
+            if (card) {
+                if (selectedElements.has(el.num)) {
+                    card.classList.add('active-selected');
+                    card.classList.remove('inactive-selected');
+                } else {
+                    card.classList.remove('active-selected');
+                    card.classList.add('inactive-selected');
+                }
+            }
+        });
+    }
+
+    function selectPreset(type) {
+        selectedElements.clear();
+
+        ELEMENTS_DATA.forEach(function(el) {
+            if (type === '1-20' && el.num <= 20) {
+                selectedElements.add(el.num);
+            } else if (type === '1-36' && el.num <= 36) {
+                selectedElements.add(el.num);
+            } else if (type === 'maingroup' && [1, 2, 13, 14, 15, 16, 17, 18].includes(el.group) && el.cat !== 'lanthanide' && el.cat !== 'actinide') {
+                selectedElements.add(el.num);
+            } else if (type === 'transition' && el.group >= 3 && el.group <= 12 && el.cat !== 'lanthanide' && el.cat !== 'actinide') {
+                selectedElements.add(el.num);
+            } else if (type === 'lan_act' && (el.cat === 'lanthanide' || el.cat === 'actinide')) {
+                selectedElements.add(el.num);
+            } else if (type === 'all') {
+                selectedElements.add(el.num);
+            }
+        });
+
+        updateSelectedUI();
+    }
+
+    function toggleCategory(catName) {
+        var catElements = ELEMENTS_DATA.filter(function(el) { return el.cat === catName; });
+        var allSelected = catElements.every(function(el) { return selectedElements.has(el.num); });
+
+        catElements.forEach(function(el) {
+            if (allSelected) {
+                selectedElements.delete(el.num);
+            } else {
+                selectedElements.add(el.num);
+            }
+        });
+        updateSelectedUI();
+    }
+
+    function selectGroup(groupNum) {
+        var groupElements = ELEMENTS_DATA.filter(function(el) { return el.group === groupNum; });
+        var allSelected = groupElements.every(function(el) { return selectedElements.has(el.num); });
+
+        groupElements.forEach(function(el) {
+            if (allSelected) {
+                selectedElements.delete(el.num);
+            } else {
+                selectedElements.add(el.num);
+            }
+        });
+        updateSelectedUI();
+    }
+
+    function selectPeriod(periodNum) {
+        var periodElements = ELEMENTS_DATA.filter(function(el) { return el.period === periodNum; });
+        var allSelected = periodElements.every(function(el) { return selectedElements.has(el.num); });
+
+        periodElements.forEach(function(el) {
+            if (allSelected) {
+                selectedElements.delete(el.num);
+            } else {
+                selectedElements.add(el.num);
+            }
+        });
+        updateSelectedUI();
+    }
+
+    function generateQuizAndSwitch() {
+        if (selectedElements.size === 0) {
+            showNotification('請先勾選至少一個元素作為測驗範圍！');
+            return;
+        }
+
+        document.getElementById('selection-view').classList.add('hidden');
+        document.getElementById('quiz-view').classList.remove('hidden');
+        document.getElementById('quiz-scope-text').innerText = selectedElements.size;
+
+        generateQuizCards();
+    }
+
+    // 洗牌函式
+    function shuffleArray(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = a[i];
+            a[i] = a[j];
+            a[j] = temp;
+        }
+        return a;
+    }
+
+    function generateQuizCards() {
+        var quizList = document.getElementById('quiz-list');
+        quizList.innerHTML = '';
+        isAllRevealed = false;
+        document.getElementById('btn-reveal-all').innerText = '👁️ 顯示所有答案';
+
+        var pool = Array.from(selectedElements);
+
+        var selected10 = [];
+
+        if (pool.length >= 10) {
+            // 當選擇的元素 >= 10 個時，整份測驗 10 題完全不重複
+            selected10 = shuffleArray(pool).slice(0, 10);
+        } else {
+            // 當選擇的元素 < 10 個時，先將所有選擇元素放滿，不足的題數再從中重複抽選補足
+            var firstPass = shuffleArray(pool);
+            selected10 = firstPass.slice();
+
+            var remainingNeeded = 10 - pool.length;
+            while (remainingNeeded > 0) {
+                var refillingPool = shuffleArray(pool);
+                var take = Math.min(remainingNeeded, refillingPool.length);
+                selected10 = selected10.concat(refillingPool.slice(0, take));
+                remainingNeeded -= take;
+            }
+        }
+
+        // 分割為左半邊 (1-5 題: 中文 ➔ 英文符號) 與右半邊 (6-10 題: 英文符號 ➔ 中文)
+        var leftPool = selected10.slice(0, 5);
+        var rightPool = selected10.slice(5, 10);
+
+        var questions = [];
+
+        // 1-5 題：左欄，題目為中文名稱，答案為英文符號
+        leftPool.forEach(function(num) {
+            var el = ELEMENTS_DATA.find(function(item) { return item.num === num; });
+            questions.push({ qText: el.name, aText: el.sym });
+        });
+
+        // 6-10 題：右欄，題目為英文符號，答案為中文名稱
+        rightPool.forEach(function(num) {
+            var el = ELEMENTS_DATA.find(function(item) { return item.num === num; });
+            questions.push({ qText: el.sym, aText: el.name });
+        });
+
+        questions.forEach(function(q, index) {
+            var card = document.createElement('div');
+            card.className = 'quiz-row-card';
+
+            card.innerHTML = `
+                <div class="row-section">
+                    <div class="question-box">
+                        <div class="question-text">${q.qText}</div>
+                    </div>
+                    <div class="arrow-divider">➔</div>
+                    <div class="answer-box">
+                        <div class="answer-content masked" id="ans-${index}">${q.aText}</div>
+                    </div>
+                </div>
+            `;
+
+            var ansElem = card.querySelector('#ans-' + index);
+            card.onclick = function() {
+                ansElem.classList.toggle('masked');
+            };
+
+            quizList.appendChild(card);
+        });
+    }
+
+    function toggleAllAnswers() {
+        isAllRevealed = !isAllRevealed;
+        var answers = document.querySelectorAll('#quiz-list .answer-content');
+
+        answers.forEach(function(ans) {
+            if (isAllRevealed) {
+                ans.classList.remove('masked');
+            } else {
+                ans.classList.add('masked');
+            }
+        });
+
+        document.getElementById('btn-reveal-all').innerText = isAllRevealed ? '🙈 隱藏所有答案' : '👁️ 顯示所有答案';
+    }
+
+    function switchToSelectionView() {
+        document.getElementById('quiz-view').classList.add('hidden');
+        document.getElementById('selection-view').classList.remove('hidden');
+    }
+
+    function showNotification(msg) {
+        var toast = document.createElement('div');
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.background = '#ef4444';
+        toast.style.color = '#fff';
+        toast.style.padding = '10px 24px';
+        toast.style.borderRadius = '30px';
+        toast.style.fontWeight = 'bold';
+        toast.style.boxShadow = '0 4px 15px rgba(0,0,0,0.4)';
+        toast.style.zIndex = '9999';
+        toast.innerText = msg;
+
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 2500);
+    }
+
+    window.onload = function() {
+        initPeriodicTable();
+    };
+</script>
+</body>
+</html>
