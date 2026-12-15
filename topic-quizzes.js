@@ -14,10 +14,40 @@
         ]
     };
 
+    function renderPairBank(entries) {
+        const anions = [...new Set(entries.map(([, anion]) => anion))];
+        const rows = new Map();
+        for (const pair of entries) {
+            const [cation] = pair;
+            if (!rows.has(cation)) rows.set(cation, []);
+            rows.get(cation).push(pair);
+        }
+        return `
+            <table class="pair-matrix">
+                <caption>化合物組合雙向細目表</caption>
+                <thead><tr>
+                    <th scope="col">陽離子 ＼ 陰離子</th>
+                    ${anions.map(anion => `<th scope="col">${anion}</th>`).join('')}
+                </tr></thead>
+                <tbody>${[...rows].map(([cation, pairs]) => `
+                    <tr><th scope="row">${cation}</th>
+                    ${pairs.map(([, , formula, name, unstable]) =>
+                        `<td><strong>${formula}${unstable ? '*' : ''}</strong><br>${name}</td>`
+                    ).join('')}</tr>`
+                ).join('')}</tbody>
+            </table>
+            <p class="bank-note">* 標記的組合在常溫水溶液中易分解或不存在，供書寫練習。</p>`;
+    }
+
     function setupQuiz(section, groups) {
         section.append(document.querySelector('#extra-quiz-template').content.cloneNode(true));
         const isIonQuiz = section.id === 'ions';
-        section.querySelector('h1').textContent = isIonQuiz ? '離子小考' : '化學式小考';
+        const heading = section.querySelector('h1');
+        const title = isIonQuiz ? '離子小考' : '化學式小考';
+        const setup = section.querySelector('.quiz-setup');
+        const run = section.querySelector('.extra-quiz-run');
+        const bank = section.querySelector('.bank-scroll');
+        const bankHeading = section.querySelector('.bank-heading');
 
         const mode = section.querySelector('.quiz-mode');
         const scope = section.querySelector('.quiz-scope');
@@ -25,7 +55,7 @@
         const total = section.querySelector('.quiz-count');
         const status = section.querySelector('.quiz-status');
         const list = section.querySelector('.quiz-list');
-        const start = section.querySelector('.btn-reload');
+        const start = section.querySelector('.quiz-start');
         const revealAll = section.querySelector('.btn-reveal-all');
 
         mode.replaceChildren(...modes[section.id].map(([value, label]) => new Option(label, value)));
@@ -33,22 +63,31 @@
             new Option(isIonQuiz ? group + ' 價' : group, group)
         ));
 
+        function getGroups() {
+            return scope.value ? [[scope.value, groups[scope.value]]] : Object.entries(groups);
+        }
+
         function getPool() {
             if (mode.value === 'pairs') return questionBank.pairs;
-            const selectedGroups = scope.value ? [[scope.value, groups[scope.value]]] : Object.entries(groups);
-            return selectedGroups.flatMap(([group, entries]) =>
+            return getGroups().flatMap(([group, entries]) =>
                 entries.map(([name, symbol]) => [name, symbol, group])
             );
         }
 
-        function resetQuiz() {
-            scopeLabel.hidden = mode.value === 'pairs';
+        function updateBank() {
+            const pairs = mode.value === 'pairs';
+            scopeLabel.hidden = pairs;
             total.textContent = '題庫共 ' + getPool().length + ' 項';
-            list.replaceChildren();
-            status.textContent = '';
-            start.textContent = '開始隨機測驗';
-            revealAll.hidden = true;
-            revealAll.textContent = '顯示所有答案';
+            bank.innerHTML = pairs ? renderPairBank(questionBank.pairs) : getGroups().map(([group, entries]) => `
+                <table>
+                    <caption>${isIonQuiz ? group + ' 價離子' : group}</caption>
+                    <thead><tr><th scope="col">中文名稱</th>
+                    <th scope="col">${isIonQuiz ? '離子式' : '化學式'}</th></tr></thead>
+                    <tbody>${entries.map(([name, symbol]) =>
+                        `<tr><th scope="row">${name}</th><td>${symbol}</td></tr>`
+                    ).join('')}</tbody>
+                </table>`).join('');
+            bank.scrollTo(0, 0);
         }
 
         function createQuestion(entry, index, nameToSymbolCount) {
@@ -115,7 +154,7 @@
             }
         });
 
-        start.addEventListener('click', () => {
+        function drawQuestions() {
             const entries = shuffleArray(getPool()).slice(0, 10);
             const nameToSymbolCount = Math.ceil(entries.length / 2);
             list.style.setProperty('--quiz-rows', nameToSymbolCount);
@@ -123,14 +162,31 @@
                 createCard(...createQuestion(entry, index, nameToSymbolCount))
             ));
             status.textContent = '本次共 ' + entries.length + ' 題';
-            start.textContent = '重新抽題';
-            revealAll.hidden = false;
             updateRevealLabel();
+        }
+
+        start.addEventListener('click', () => {
+            drawQuestions();
+            setup.hidden = true;
+            run.hidden = false;
+            heading.textContent = title + '｜作答';
+            heading.focus({ preventScroll: true });
+            window.scrollTo(0, 0);
         });
 
-        mode.addEventListener('change', resetQuiz);
-        scope.addEventListener('change', resetQuiz);
-        resetQuiz();
+        run.querySelector('.btn-reload').addEventListener('click', drawQuestions);
+        run.querySelector('.btn-back').addEventListener('click', () => {
+            run.hidden = true;
+            setup.hidden = false;
+            heading.textContent = title;
+            bankHeading.focus({ preventScroll: true });
+            window.scrollTo(0, 0);
+        });
+
+        mode.addEventListener('change', updateBank);
+        scope.addEventListener('change', updateBank);
+        heading.textContent = title;
+        updateBank();
     }
 
     setupQuiz(document.querySelector('#formulas'), questionBank.formula);
