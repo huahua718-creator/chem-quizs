@@ -459,7 +459,22 @@
         }
 
         .quiz-setup, .extra-quiz-run { width: 100%; }
-        .bank-heading { margin-bottom: 8px; }
+        .bank-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+            margin-bottom: 8px;
+        }
+
+        .handout-download {
+            color: #bae6fd;
+            font-weight: 700;
+            text-underline-offset: .2em;
+        }
+
+        .handout-download:hover { color: #fff; }
         .bank-scroll {
             max-height: min(48vh, 34rem);
             overflow: auto;
@@ -602,7 +617,11 @@
                 <label class="quiz-scope-label">題庫範圍 <select class="quiz-scope"></select></label>
                 <span class="counter-badge quiz-count" aria-live="polite"></span>
             </div>
-            <h2 class="bank-heading" tabindex="-1">題庫</h2>
+            <div class="bank-header">
+                <h2 class="bank-heading" tabindex="-1">題庫</h2>
+                <a class="handout-download" href="output/pdf/chemistry-formulas-and-ion-charges.pdf"
+                    download="國中理化－化學式與離子價數講義.pdf">下載教師講義（PDF）</a>
+            </div>
             <div class="bank-scroll" role="region" aria-label="題庫對照表" tabindex="0"></div>
             <button type="button" class="btn-reload quiz-start">開始隨機測驗</button>
         </div>
