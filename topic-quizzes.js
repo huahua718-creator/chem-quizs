@@ -36,6 +36,7 @@
                     ).join('')}</tr>`
                 ).join('')}</tbody>
             </table>
+            <p class="bank-note">配對提示：依列首及欄首找出陽離子與陰離子，使總電荷為零，並將比例約成最簡整數比。</p>
             <p class="bank-note">* 標記的組合在常溫水溶液中易分解或不存在，供書寫練習。</p>`;
     }
 
@@ -85,9 +86,9 @@
                 <table>
                     <caption>${isIonQuiz ? group + ' 價離子' : group}</caption>
                     <thead><tr><th scope="col">中文名稱</th>
-                    <th scope="col">${isIonQuiz ? '離子式' : '化學式'}</th></tr></thead>
-                    <tbody>${entries.map(([name, symbol]) =>
-                        `<tr><th scope="row"><span class="bank-name">${name}</span></th><td><span class="bank-symbol">${symbol}</span></td></tr>`
+                    <th scope="col">${isIonQuiz ? '離子式' : '化學式'}</th><th scope="col">備註與提示</th></tr></thead>
+                    <tbody>${entries.map(([name, symbol, note]) =>
+                        `<tr><th scope="row"><span class="bank-name">${name}</span></th><td><span class="bank-symbol">${symbol}</span></td><td class="bank-hint">${note}</td></tr>`
                     ).join('')}</tbody>
                 </table>`).join('');
             bank.scrollTo(0, 0);
