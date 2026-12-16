@@ -4,12 +4,14 @@
             ['mixed', '名稱與化學式互換'],
             ['symbol', '看名稱寫化學式'],
             ['name', '看化學式寫名稱'],
+            ['hint', '只看備註寫名稱與化學式'],
             ['pairs', '離子配對：寫化學式與名稱']
         ],
         ions: [
             ['mixed', '名稱與離子式互換'],
             ['symbol', '看名稱寫離子式'],
             ['name', '看離子式寫名稱'],
+            ['hint', '只看備註寫名稱與離子式'],
             ['charge', '看名稱寫電荷（價數）']
         ]
     };
@@ -55,6 +57,9 @@
 
         const mode = section.querySelector('.quiz-mode');
         const scope = section.querySelector('.quiz-scope');
+        const count = section.querySelector('.question-count');
+        let preferredCount = 10;
+        count.addEventListener('change', () => { preferredCount = Number(count.value); });
         const scopeLabel = section.querySelector('.quiz-scope-label');
         const total = section.querySelector('.quiz-count');
         const status = section.querySelector('.quiz-status');
@@ -74,23 +79,40 @@
         function getPool() {
             if (mode.value === 'pairs') return questionBank.pairs;
             return getGroups().flatMap(([group, entries]) =>
-                entries.map(([name, symbol]) => [name, symbol, group])
+                entries.map(([name, symbol, note]) => [name, symbol, note, group])
             );
         }
 
-        function updateBank() {
-            const pairs = mode.value === 'pairs';
-            scopeLabel.hidden = pairs;
-            total.textContent = '題庫共 ' + getPool().length + ' 項';
-            bank.innerHTML = pairs ? renderPairBank(questionBank.pairs) : getGroups().map(([group, entries]) => `
-                <table>
-                    <caption>${isIonQuiz ? group + ' 價離子' : group}</caption>
+        function renderBankTable(group, entries, caption = true) {
+            return `
+                <table aria-label="${group}">
+                    ${caption ? `<caption>${group}</caption>` : ''}
                     <thead><tr><th scope="col">中文名稱</th>
                     <th scope="col">${isIonQuiz ? '離子式' : '化學式'}</th><th scope="col">備註與提示</th></tr></thead>
                     <tbody>${entries.map(([name, symbol, note]) =>
                         `<tr><th scope="row"><span class="bank-name">${name}</span></th><td><span class="bank-symbol">${symbol}</span></td><td class="bank-hint">${note}</td></tr>`
                     ).join('')}</tbody>
-                </table>`).join('');
+                </table>`;
+        }
+
+        function updateBank() {
+            const pairs = mode.value === 'pairs';
+            const available = getPool().length;
+            scopeLabel.hidden = pairs;
+            total.textContent = '題庫共 ' + available + ' 項';
+            count.replaceChildren(...Array.from({ length: available }, (_, index) =>
+                new Option(String(index + 1), String(index + 1))
+            ));
+            count.value = String(Math.min(preferredCount, available));
+
+            bank.innerHTML = pairs ? renderPairBank(questionBank.pairs) : getGroups().map(([group, entries]) => {
+                if (isIonQuiz) return renderBankTable(group + ' 價離子', entries);
+                const midpoint = Math.ceil(entries.length / 2);
+                return `<div class="bank-group"><h3>${group}</h3><div class="bank-columns">
+                    ${renderBankTable(group, entries.slice(0, midpoint), false)}
+                    ${renderBankTable(group, entries.slice(midpoint), false)}
+                </div></div>`;
+            }).join('');
             bank.scrollTo(0, 0);
         }
 
@@ -106,7 +128,11 @@
                 ];
             }
 
-            const [name, symbol, charge] = entry;
+            const [name, symbol, note, charge] = entry;
+            if (mode.value === 'hint') return [
+                note,
+                name + '<span class="answer-detail">' + symbol + '</span>'
+            ];
             if (mode.value === 'charge') return [name, charge];
             const askName = mode.value === 'name' || (mode.value === 'mixed' && index >= nameToSymbolCount);
             return askName ? [symbol, name] : [name, symbol];
@@ -119,7 +145,7 @@
             card.setAttribute('aria-expanded', 'false');
             card.innerHTML = `
                 <span class="row-section">
-                    <span class="question-box"><span class="question-text">${question}</span></span>
+                    <span class="question-box"><span class="question-text${mode.value === 'hint' ? ' quiz-hint-question' : ''}">${question}</span></span>
                     <span class="arrow-divider" aria-hidden="true">➔</span>
                     <span class="answer-box">
                         <span class="answer-content masked">
@@ -159,7 +185,7 @@
         });
 
         function drawQuestions() {
-            const entries = shuffleArray(getPool()).slice(0, 10);
+            const entries = shuffleArray(getPool()).slice(0, Number(count.value));
             const nameToSymbolCount = Math.ceil(entries.length / 2);
             list.style.setProperty('--quiz-rows', nameToSymbolCount);
             list.replaceChildren(...entries.map((entry, index) =>

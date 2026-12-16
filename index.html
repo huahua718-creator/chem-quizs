@@ -516,6 +516,21 @@
         .bank-scroll caption, .bank-scroll td { overflow-wrap: anywhere; }
         .bank-scroll .pair-matrix th, .bank-scroll .pair-matrix td { white-space: nowrap; }
         .bank-scroll table + table, .bank-note { margin-top: 12px; }
+        .bank-group + .bank-group { margin-top: 16px; }
+        .bank-group h3 { margin: 0 0 8px; color: #bae6fd; }
+
+        @media (min-width: 1000px) {
+            .bank-columns {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+                gap: 12px;
+            }
+
+            .bank-columns table + table { margin-top: 0; }
+        }
+
+        .extra-quiz .quiz-hint-question { font-size: clamp(1.125rem, 2vw, 2.5rem); }
 
         .extra-actions { width: 100%; }
         .quiz-status { align-self: start; color: #cbd5e1; margin: 12px 0; }
@@ -624,6 +639,7 @@
             <p class="subtitle">先複習題庫，再開始抽題。</p>
             <div class="controls-panel">
                 <label>出題方式 <select class="quiz-mode"></select></label>
+                <label>題數 <select class="question-count"></select></label>
                 <label class="quiz-scope-label">題庫範圍 <select class="quiz-scope"></select></label>
                 <label>題庫遮擋
                     <select class="bank-mask">
