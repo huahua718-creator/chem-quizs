@@ -32,7 +32,7 @@
                 <tbody>${[...rows].map(([cation, pairs]) => `
                     <tr><th scope="row">${cation}</th>
                     ${pairs.map(([, , formula, name, unstable]) =>
-                        `<td><strong>${formula}${unstable ? '*' : ''}</strong><br>${name}</td>`
+                        `<td><strong class="bank-symbol">${formula}${unstable ? '*' : ''}</strong><br><span class="bank-name">${name}</span></td>`
                     ).join('')}</tr>`
                 ).join('')}</tbody>
             </table>
@@ -48,6 +48,9 @@
         const run = section.querySelector('.extra-quiz-run');
         const bank = section.querySelector('.bank-scroll');
         const bankHeading = section.querySelector('.bank-heading');
+        const mask = section.querySelector('.bank-mask');
+        mask.querySelector('[value="symbol"]').textContent = isIonQuiz ? '遮擋離子式' : '遮擋化學式';
+        mask.addEventListener('change', () => { bank.dataset.mask = mask.value; });
 
         const mode = section.querySelector('.quiz-mode');
         const scope = section.querySelector('.quiz-scope');
@@ -84,7 +87,7 @@
                     <thead><tr><th scope="col">中文名稱</th>
                     <th scope="col">${isIonQuiz ? '離子式' : '化學式'}</th></tr></thead>
                     <tbody>${entries.map(([name, symbol]) =>
-                        `<tr><th scope="row">${name}</th><td>${symbol}</td></tr>`
+                        `<tr><th scope="row"><span class="bank-name">${name}</span></th><td><span class="bank-symbol">${symbol}</span></td></tr>`
                     ).join('')}</tbody>
                 </table>`).join('');
             bank.scrollTo(0, 0);

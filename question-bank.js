@@ -12,7 +12,8 @@ const questionBank = {
       ["硫", "S"],
       ["氯氣", "Cl<sub>2</sub>"],
       ["碘", "I<sub>2</sub>"],
-      ["臭氧", "O<sub>3</sub>"]
+      ["臭氧", "O<sub>3</sub>"],
+      ["氨氣", "NH<sub>3</sub>"]
     ],
     "氧化物": [
       ["水", "H<sub>2</sub>O"],

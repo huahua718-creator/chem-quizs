@@ -1,13 +1,29 @@
 {
   "headers": [
     {
-      "source": "/output/pdf/chemistry-formulas-and-ion-charges.pdf",
+      "source": "/output/pdf/chemistry-student-practice.pdf",
       "headers": [
         {
           "key": "Content-Disposition",
-          "value": "attachment; filename=\"chemistry-formulas-and-ion-charges.pdf\"; filename*=UTF-8''%E5%9C%8B%E4%B8%AD%E7%90%86%E5%8C%96%EF%BC%8D%E5%8C%96%E5%AD%B8%E5%BC%8F%E8%88%87%E9%9B%A2%E5%AD%90%E5%83%B9%E6%95%B8%E8%AC%9B%E7%BE%A9.pdf"
+          "value": "attachment; filename=\"chemistry-student-practice.pdf\"; filename*=UTF-8''%E5%9C%8B%E4%B8%AD%E7%90%86%E5%8C%96%EF%BC%8D%E5%8C%96%E5%AD%B8%E5%BC%8F%E8%88%87%E9%9B%A2%E5%AD%90%E5%83%B9%E6%95%B8%EF%BC%8D%E5%AD%B8%E7%94%9F%E7%B7%B4%E7%BF%92%E7%89%88.pdf"
         }
       ]
+    },
+    {
+      "source": "/output/pdf/chemistry-teacher-answer-key.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"chemistry-teacher-answer-key.pdf\"; filename*=UTF-8''%E5%9C%8B%E4%B8%AD%E7%90%86%E5%8C%96%EF%BC%8D%E5%8C%96%E5%AD%B8%E5%BC%8F%E8%88%87%E9%9B%A2%E5%AD%90%E5%83%B9%E6%95%B8%EF%BC%8D%E6%95%99%E5%B8%AB%E8%A7%A3%E7%AD%94%E7%89%88.pdf"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/output/pdf/chemistry-formulas-and-ion-charges.pdf",
+      "destination": "/output/pdf/chemistry-student-practice.pdf",
+      "permanent": false
     }
   ]
 }

@@ -468,6 +468,14 @@
             margin-bottom: 8px;
         }
 
+        .handout-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+
+        .bank-scroll[data-mask="name"] .bank-name,
+        .bank-scroll[data-mask="symbol"] .bank-symbol,
+        .bank-scroll[data-mask="both"] :is(.bank-name, .bank-symbol) {
+            visibility: hidden;
+        }
+
         .handout-download {
             color: #bae6fd;
             font-weight: 700;
@@ -615,12 +623,24 @@
             <div class="controls-panel">
                 <label>出題方式 <select class="quiz-mode"></select></label>
                 <label class="quiz-scope-label">題庫範圍 <select class="quiz-scope"></select></label>
+                <label>題庫遮擋
+                    <select class="bank-mask">
+                        <option value="none">顯示全部</option>
+                        <option value="name">遮擋中文</option>
+                        <option value="symbol"></option>
+                        <option value="both">兩者都遮擋</option>
+                    </select>
+                </label>
                 <span class="counter-badge quiz-count" aria-live="polite"></span>
             </div>
             <div class="bank-header">
                 <h2 class="bank-heading" tabindex="-1">題庫</h2>
-                <a class="handout-download" href="output/pdf/chemistry-formulas-and-ion-charges.pdf"
-                    download="國中理化－化學式與離子價數講義.pdf">下載教師講義（PDF）</a>
+                <div class="handout-links">
+                    <a class="handout-download" href="output/pdf/chemistry-student-practice.pdf"
+                        download="國中理化－化學式與離子價數－學生練習版.pdf">下載學生練習版（PDF）</a>
+                    <a class="handout-download" href="output/pdf/chemistry-teacher-answer-key.pdf"
+                        download="國中理化－化學式與離子價數－教師解答版.pdf">下載教師解答版（PDF）</a>
+                </div>
             </div>
             <div class="bank-scroll" role="region" aria-label="題庫對照表" tabindex="0"></div>
             <button type="button" class="btn-reload quiz-start">開始隨機測驗</button>
