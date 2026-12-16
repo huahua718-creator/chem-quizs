@@ -46,7 +46,14 @@
         section.append(document.querySelector('#extra-quiz-template').content.cloneNode(true));
         const isIonQuiz = section.id === 'ions';
         const heading = section.querySelector('h1');
-        const title = isIonQuiz ? '離子小考' : '化學式小考';
+        const topic = isIonQuiz ? '離子' : '化學式';
+        const title = topic + '小考';
+        for (const link of section.querySelectorAll('[data-hint-pdf]')) {
+            const edition = link.dataset.hintPdf;
+            const slug = isIonQuiz ? 'ion' : 'formula';
+            link.href = 'output/pdf/' + slug + '-hint-' + edition + '.pdf';
+            link.download = topic + '－只看備註－' + (edition === 'worksheet' ? '學生練習卷' : '教師解答') + '.pdf';
+        }
         const setup = section.querySelector('.quiz-setup');
         const run = section.querySelector('.extra-quiz-run');
         const bank = section.querySelector('.bank-scroll');

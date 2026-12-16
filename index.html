@@ -476,6 +476,14 @@
             visibility: hidden;
         }
 
+        .hint-downloads {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 8px 16px;
+            margin: 0 0 16px;
+        }
+
         .handout-download {
             color: #bae6fd;
             font-weight: 700;
@@ -661,6 +669,11 @@
                 </div>
             </div>
             <div class="bank-scroll" role="region" aria-label="題庫對照表" tabindex="0"></div>
+            <div class="hint-downloads">
+                <strong>只看備註</strong>
+                <a class="handout-download" data-hint-pdf="worksheet" download>下載練習卷（PDF）</a>
+                <a class="handout-download" data-hint-pdf="answer-key" download>下載教師解答（PDF）</a>
+            </div>
             <button type="button" class="btn-reload quiz-start">開始隨機測驗</button>
         </div>
         <div class="extra-quiz-run" hidden>

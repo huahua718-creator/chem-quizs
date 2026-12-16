@@ -17,6 +17,42 @@
           "value": "attachment; filename=\"chemistry-teacher-answer-key.pdf\"; filename*=UTF-8''%E5%9C%8B%E4%B8%AD%E7%90%86%E5%8C%96%EF%BC%8D%E5%8C%96%E5%AD%B8%E5%BC%8F%E8%88%87%E9%9B%A2%E5%AD%90%E5%83%B9%E6%95%B8%EF%BC%8D%E6%95%99%E5%B8%AB%E8%A7%A3%E7%AD%94%E7%89%88.pdf"
         }
       ]
+    },
+    {
+      "source": "/output/pdf/formula-hint-worksheet.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"formula-hint-worksheet.pdf\"; filename*=UTF-8''%E5%8C%96%E5%AD%B8%E5%BC%8F%EF%BC%8D%E5%8F%AA%E7%9C%8B%E5%82%99%E8%A8%BB%EF%BC%8D%E5%AD%B8%E7%94%9F%E7%B7%B4%E7%BF%92%E5%8D%B7.pdf"
+        }
+      ]
+    },
+    {
+      "source": "/output/pdf/formula-hint-answer-key.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"formula-hint-answer-key.pdf\"; filename*=UTF-8''%E5%8C%96%E5%AD%B8%E5%BC%8F%EF%BC%8D%E5%8F%AA%E7%9C%8B%E5%82%99%E8%A8%BB%EF%BC%8D%E6%95%99%E5%B8%AB%E8%A7%A3%E7%AD%94.pdf"
+        }
+      ]
+    },
+    {
+      "source": "/output/pdf/ion-hint-worksheet.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"ion-hint-worksheet.pdf\"; filename*=UTF-8''%E9%9B%A2%E5%AD%90%EF%BC%8D%E5%8F%AA%E7%9C%8B%E5%82%99%E8%A8%BB%EF%BC%8D%E5%AD%B8%E7%94%9F%E7%B7%B4%E7%BF%92%E5%8D%B7.pdf"
+        }
+      ]
+    },
+    {
+      "source": "/output/pdf/ion-hint-answer-key.pdf",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"ion-hint-answer-key.pdf\"; filename*=UTF-8''%E9%9B%A2%E5%AD%90%EF%BC%8D%E5%8F%AA%E7%9C%8B%E5%82%99%E8%A8%BB%EF%BC%8D%E6%95%99%E5%B8%AB%E8%A7%A3%E7%AD%94.pdf"
+        }
+      ]
     }
   ],
   "redirects": [
